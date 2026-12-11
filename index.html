@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Council</title>
+    <style>
+      /*APP_STYLE*/
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="wordmark"><img src="__APP_ICON__" width="28" height="28" alt="" />Council</div>
+      <button id="new" class="new-discussion" title="New discussion (Ctrl+N)">
+        <span aria-hidden="true">+</span> New discussion <kbd>Ctrl N</kbd>
+      </button>
+      <nav aria-label="Saved discussions">
+        <h2>History</h2>
+        <div id="history"></div>
+      </nav>
+      <section class="members-panel" aria-label="Council members">
+        <div class="panel-heading">
+          <h2>Members</h2>
+          <button
+            id="connections"
+            class="icon-button"
+            aria-label="Connections"
+            title="Connections"
+            aria-haspopup="dialog"
+          >
+            <span class="glyph" aria-hidden="true">&#xE713;</span>
+          </button>
+        </div>
+        <ul id="recipients"></ul>
+      </section>
+    </aside>
+
+    <main id="workspace" class="empty">
+      <header id="chat-header">
+        <div class="tab-title">
+          <span class="glyph" aria-hidden="true">&#xE8BD;</span>
+          <h1 id="chat-title">New discussion</h1>
+        </div>
+        <button type="button" id="project" class="tool" title="Choose a project folder">
+          <span class="glyph" aria-hidden="true">&#xE8B7;</span
+          ><span id="project-name">Open folder</span>
+        </button>
+      </header>
+      <div id="scroll" hidden><div id="thread" class="column"></div></div>
+      <section id="writing-area" class="column" aria-label="Compose a prompt">
+        <div id="introduction">
+          <h2><span class="prompt-mark" aria-hidden="true">›</span> Prompt</h2>
+        </div>
+        <form id="composer">
+          <div id="attachments"></div>
+          <textarea
+            id="prompt"
+            rows="2"
+            maxlength="24000"
+            aria-label="Prompt"
+            placeholder="Ask about your code or paste a project folder…"
+          ></textarea>
+          <div class="compose-actions">
+            <button type="button" id="attach" class="tool" title="Attach text or code files">
+              <span class="glyph" aria-hidden="true">&#xE723;</span>Attach
+            </button>
+            <button
+              id="send"
+              class="primary"
+              type="submit"
+              title="Enter to send, Shift+Enter for a new line"
+              disabled
+            >
+              Send
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <footer class="status-bar">
+      <span id="connection-count">Checking…</span>
+      <span id="composer-note"></span>
+      <span class="key-help"><kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
+    </footer>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form id="settings-form">
+        <header>
+          <h2 id="settings-title">Council settings</h2>
+          <button type="button" id="close" class="close" aria-label="Close settings">×</button>
+        </header>
+        <table id="provider-list">
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Model</th>
+              <th scope="col">Thinking</th>
+            </tr>
+          </thead>
+          <tbody id="model-rows"></tbody>
+          <tbody id="summary-row"></tbody>
+        </table>
+        <p id="catalog-note" role="status" hidden></p>
+        <div class="settings-row">
+          <label for="rounds">Maximum voting rounds for <code>/goal</code></label>
+          <input id="rounds" type="number" min="1" max="99" required />
+        </div>
+        <p class="account-note">
+          Members share your prompt, the project files they read, attachments, and their drafts.
+        </p>
+        <p id="form-error" role="alert" hidden></p>
+        <footer>
+          <button type="button" id="refresh" class="secondary">Refresh</button>
+          <button id="save" class="primary" type="submit">Save</button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      /*MARKDOWN*/
+    </script>
+    <script>
+      /*MODEL_SETTINGS*/
+    </script>
+    <script>
+      /*APP_SCRIPT*/
+    </script>
+  </body>
+</html>
