@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from app import Council
-from project import Project, project_from_message
-from providers import MEMBERS, SessionError, cli_environment
-from test_council import Panel
+from council.app import Council
+from council.project import Project, project_from_message
+from council.providers import MEMBERS, SessionError, cli_environment
+from tests.test_council import Panel
 
 
 class ProjectTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class ProjectTests(unittest.TestCase):
             "Review this folder\n" + path,
         ):
             self.assertEqual(project_from_message(prompt), path)
-        with patch("project.documents_path", return_value=self.base):
+        with patch("council.project.documents_path", return_value=self.base):
             (self.base / "dev" / "contender").mkdir()
             self.assertEqual(
                 project_from_message(
@@ -97,7 +97,7 @@ class ProjectTests(unittest.TestCase):
                 return super().ask(member, prompt)
 
         panel = Reviewer()
-        with patch("app.Providers", return_value=panel):
+        with patch("council.app.Providers", return_value=panel):
             api.submit(chat, "/goal Raise the limit to nine now.")
             with api._changes:
                 self.assertTrue(api._changes.wait_for(lambda: api._active is None, 5))

@@ -3,8 +3,8 @@ import json
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from files import safe_relative
-from providers import MEMBERS, SessionError
+from .files import safe_relative
+from .providers import MEMBERS, SessionError
 
 
 def as_json(value):

@@ -11,7 +11,7 @@ Council requires the Microsoft Edge WebView2 Runtime. If you have a packaged bui
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
-.\.venv\Scripts\python.exe app.py
+.\.venv\Scripts\python.exe -m council
 ```
 
 Open the gear beside **Members** to connect the three provider CLIs. **Install** opens the setup guide for a missing CLI. **Sign in** starts the provider's login flow. Council uses the accounts you've connected to Codex, Antigravity (`agy.exe`), and Claude Code (`claude.exe`).
@@ -47,4 +47,4 @@ With the virtual environment above, run the tests and build the Windows executab
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm Council.spec
 ```
 
-PyInstaller writes the executable to `dist\Council.exe`. Council uses markdown-it to render answers. [markdown-it license](markdown-it-LICENSE.txt)
+PyInstaller writes the executable to `dist\Council.exe`. Council uses markdown-it to render answers. [markdown-it license](council/ui/vendor/markdown-it-LICENSE.txt)

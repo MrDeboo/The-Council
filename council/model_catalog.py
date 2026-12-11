@@ -5,7 +5,7 @@ import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from providers import MEMBERS, claude_controls, control_response, executable, read_cli
+from .providers import MEMBERS, claude_controls, control_response, executable, read_cli
 
 
 def direct_choice(model, label, levels):

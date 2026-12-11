@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import threading
 
-from providers import HIDDEN, claude_controls, control_response, executable, read_cli
+from .providers import HIDDEN, claude_controls, control_response, executable, read_cli
 
 
 def window(label, remaining, reset=None):

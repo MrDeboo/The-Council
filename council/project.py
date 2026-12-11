@@ -8,8 +8,8 @@ import stat
 import threading
 from pathlib import Path
 
-from files import destination, fingerprint, safe_relative
-from providers import SessionError
+from .files import destination, fingerprint, safe_relative
+from .providers import SessionError
 
 PATH_START = r"(?:[A-Za-z]:[\\/]|(?:~[\\/])?Documents[\\/])"
 QUOTE = "\"'`"

@@ -6,7 +6,7 @@ import stat
 import tempfile
 from pathlib import Path, PureWindowsPath
 
-from providers import SessionError
+from .providers import SessionError
 
 
 def safe_relative(name):

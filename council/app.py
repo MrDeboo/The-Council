@@ -12,11 +12,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import webview
-from consensus import discuss
-from files import apply_change, prepare_changes, snapshot
-from model_catalog import discover
-from project import Project, project_from_message
-from providers import (
+
+from .consensus import discuss
+from .files import apply_change, prepare_changes, snapshot
+from .model_catalog import discover
+from .project import Project, project_from_message
+from .providers import (
     DATA,
     MEMBERS,
     MODEL_FIELDS,
@@ -28,7 +29,7 @@ from providers import (
     cli_environment,
     executable,
 )
-from usage import read_account
+from .usage import read_account
 
 SUMMARY_DEFAULTS = {"summary_provider": "codex", "summary_model": "", "summary_effort": "medium"}
 DEFAULTS = {
@@ -541,16 +542,17 @@ class Council:
 
 
 def window_html(root):
-    html = (root / "index.html").read_text(encoding="utf-8")
-    icon = base64.b64encode((root / "council.ico").read_bytes()).decode("ascii")
+    ui = root / "council" / "ui"
+    html = (ui / "index.html").read_text(encoding="utf-8")
+    icon = base64.b64encode((root / "assets" / "council.ico").read_bytes()).decode("ascii")
     html = html.replace("__APP_ICON__", "data:image/x-icon;base64," + icon)
     for marker, filename in [
         ("APP_STYLE", "style.css"),
-        ("MARKDOWN", "markdown-it.min.js"),
+        ("MARKDOWN", "vendor/markdown-it.min.js"),
         ("MODEL_SETTINGS", "settings.js"),
         ("APP_SCRIPT", "ui.js"),
     ]:
-        html = html.replace(f"/*{marker}*/", (root / filename).read_text(encoding="utf-8"))
+        html = html.replace(f"/*{marker}*/", (ui / filename).read_text(encoding="utf-8"))
     return html
 
 
@@ -565,7 +567,7 @@ def main():
             ctypes.windll.user32.SetForegroundWindow(existing)
         return
     api = Council()
-    root = Path(__file__).resolve().parent
+    root = Path(__file__).resolve().parents[1]
     webview.settings["ALLOW_FILE_URLS"] = False
     minimized = "--minimized" in sys.argv
     w = webview.create_window(
@@ -601,10 +603,6 @@ def main():
         gui="edgechromium",
         private_mode=False,
         storage_path=str(DATA / "webview"),
-        icon=str(root / "council.ico"),
+        icon=str(root / "assets" / "council.ico"),
     )
     kernel.CloseHandle(ctypes.c_void_p(mutex))
-
-
-if __name__ == "__main__":
-    main()

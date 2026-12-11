@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import re
@@ -8,12 +9,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from app import DEFAULTS, Council, parse_prompt
-from consensus import as_json, discuss
-from files import apply_change, prepare_changes, safe_relative, snapshot
-from model_catalog import antigravity_choices, claude_choices, codex_choices
-from providers import MEMBERS, Cancelled, ProcessGroup, Providers, SessionError
-from usage import claude_windows, codex_windows, gemini_windows
+from council.app import DEFAULTS, Council, parse_prompt, window_html
+from council.consensus import as_json, discuss
+from council.files import apply_change, prepare_changes, safe_relative, snapshot
+from council.model_catalog import antigravity_choices, claude_choices, codex_choices
+from council.providers import MEMBERS, Cancelled, ProcessGroup, Providers, SessionError
+from council.usage import claude_windows, codex_windows, gemini_windows
 
 
 class Panel:
@@ -56,6 +57,26 @@ def run(panel, rounds=2):
     return discuss(panel, {"request": "A test"}, False, rounds, lambda *args: None)
 
 
+class WindowTests(unittest.TestCase):
+    def test_window_embeds_local_ui_resources(self):
+        root = Path(__file__).resolve().parents[1]
+        html = window_html(root)
+        for name in ("style.css", "vendor/markdown-it.min.js", "settings.js", "ui.js"):
+            content = (root / "council" / "ui" / name).read_text(encoding="utf-8")
+            self.assertTrue(content and content in html, f"Missing embedded {name}")
+        icon = base64.b64encode((root / "assets" / "council.ico").read_bytes()).decode("ascii")
+        self.assertTrue(f'src="data:image/x-icon;base64,{icon}"' in html, "Missing window icon")
+        markers = (
+            "__APP_ICON__",
+            "/*APP_STYLE*/",
+            "/*MARKDOWN*/",
+            "/*MODEL_SETTINGS*/",
+            "/*APP_SCRIPT*/",
+        )
+        for marker in markers:
+            self.assertFalse(marker in html, f"Unresolved template marker {marker}")
+
+
 class ConsensusTests(unittest.TestCase):
     def test_goal_is_a_per_prompt_command(self):
         self.assertEqual(parse_prompt("  /GOAL\n  Compare them "), (True, "Compare them"))
@@ -93,7 +114,7 @@ class ConsensusTests(unittest.TestCase):
                     ("One sentence please.", "/goal Double-check it.", "What changed?")
                 ):
                     writers = Writers()
-                    with patch("app.Providers", return_value=writers):
+                    with patch("council.app.Providers", return_value=writers):
                         chat = api.submit(chat, prompt)
                         with api._changes:
                             self.assertTrue(api._changes.wait_for(lambda: api._active is None, 5))
@@ -216,7 +237,7 @@ class ConsensusTests(unittest.TestCase):
             api = Council(folder)
             api._status = dict.fromkeys(MEMBERS, "Ready")
             panel = Panel()
-            with patch("app.Providers", return_value=panel):
+            with patch("council.app.Providers", return_value=panel):
                 chat = api.submit("", "/goal First prompt")
                 for _ in range(200):
                     if not api.state(chat)["active"]:
@@ -226,7 +247,7 @@ class ConsensusTests(unittest.TestCase):
             self.assertEqual(turn["phase"], "Agreed")
             self.assertEqual(turn["answer"], "First candidate")
             self.assertTrue(all(v == "Approved" for v in turn["seats"].values()))
-            with patch("app.Providers", return_value=Panel("invalid")):
+            with patch("council.app.Providers", return_value=Panel("invalid")):
                 api.submit(chat, "/goal Follow-up")
                 for _ in range(200):
                     if not api.state(chat)["active"]:
@@ -349,7 +370,7 @@ class ModelTests(unittest.TestCase):
                     {"id": "alpha", "label": "Alpha", "levels": {"": "alpha", "high": "alpha"}}
                 ]
             }
-            with patch("app.discover", return_value=models):
+            with patch("council.app.discover", return_value=models):
                 api.model_options()
             api.configure({**DEFAULTS, **direct, "rounds": 2, "gemini_model": "gemini-core-high"})
             with self.assertRaises(SessionError):
@@ -357,7 +378,7 @@ class ModelTests(unittest.TestCase):
             api._db.close()
             api = Council(folder)
             try:
-                with patch("app.discover", return_value={}):
+                with patch("council.app.discover", return_value={}):
                     result = api.model_options(True)
                 self.assertEqual(result["models"], models)
                 self.assertIn("codex", result["unavailable"])
@@ -387,7 +408,7 @@ class ModelTests(unittest.TestCase):
             return 0, '{"event":"result","result":{"status":"SUCCESS","response":"ok"}}', ""
 
         with (
-            patch("providers.executable", side_effect=lambda key: key),
+            patch("council.providers.executable", side_effect=lambda key: key),
             patch.object(group, "run", side_effect=respond) as execute,
         ):
             panel = Providers(group, settings)
